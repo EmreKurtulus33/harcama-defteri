@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06222e">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Harcamalar">
+<meta name="description" content="Kişisel harcama defteri: slip tarayın, not alın. Kayıtlar yalnızca bu telefonda saklanır.">
+<title>Harcama Defteri</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#dff1f7;--card:#fff;--ink:#06222e;--mute:#4b6974;--line:#c2dde6;--hero:#06222e;--heroInk:#e3f3f9;--heroMute:#a9c9d4;--acc:#ff2e7e;--ok:#14806f;--bad:#d93a3f;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#06222e;--card:#0c3141;--ink:#e3f3f9;--mute:#93b4c0;--line:#1c4757;--hero:#0f3d50;--ok:#5fd3b8;--bad:#ff6b6f;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.num,h1,h2,.total{font-feature-settings:"tnum";letter-spacing:-.01em}
+.wrap{max-width:560px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.top h1{font-size:28px;line-height:1.1;font-weight:800;margin:0;flex:1}
+.ib{min-width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0 10px}
+.ib svg{width:22px;height:22px}
+.hint{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:14px;display:flex;gap:10px;align-items:flex-start}
+.hint p{margin:0;flex:1}
+.hint b{font-weight:700}
+.hint button{border:0;background:transparent;color:var(--mute);min-height:32px;font-size:20px;line-height:1}
+.hero{background:var(--hero);color:var(--heroInk);border-radius:24px;padding:18px 18px 16px}
+.mnav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mnav b{font-weight:600}
+.mnav button{width:44px;height:44px;border-radius:12px;border:0;background:#ffffff14;color:inherit;font-size:22px}
+.total{font-weight:800;font-size:clamp(34px,11vw,48px);line-height:1.05;margin:14px 0 4px;white-space:nowrap}
+.sub{color:var(--heroMute);font-size:14px;display:flex;flex-wrap:wrap;gap:2px 14px}
+.sub .up{color:#ff8fb6}.sub .dn{color:#7fe0b4}
+.strip{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:16px 0 10px;background:#ffffff1a}
+.strip i{display:block;height:100%}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;font-size:13px;margin:0;padding:0;list-style:none}
+@media(max-width:350px){.legend{grid-template-columns:minmax(0,1fr)}}
+.legend li{display:flex;align-items:center;gap:6px}
+.legend li span:nth-child(2){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.legend li b{font-weight:600;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:3px;flex:none}
+.search{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;margin-top:16px;-webkit-appearance:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none;margin:0 -16px;padding-inline:16px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);background:var(--card);font-size:14px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.day{margin-top:14px}
+.dh{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);padding:0 4px 6px;border-bottom:2px dashed var(--line)}
+.dh b{font-weight:600;white-space:nowrap}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:0;border-radius:16px;padding:12px;margin-top:6px}
+.badge{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff;flex:none;overflow:hidden}
+.badge img{width:100%;height:100%;object-fit:cover}
+.rt{flex:1;overflow:hidden}
+.rt b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt small{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.amt{font-weight:700;white-space:nowrap}
+.empty{text-align:center;color:var(--mute);padding:36px 16px}
+.empty b{display:block;color:var(--ink);font-size:19px;margin-bottom:4px}
+.foot{font-size:13px;color:var(--mute);text-align:center;margin-top:22px}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);z-index:5}
+.bar div{max-width:560px;margin:0 auto;display:flex;gap:10px}
+.btn{flex:1;min-height:54px;border-radius:16px;border:0;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;text-decoration:none}
+.btn svg{width:20px;height:20px;flex:none}
+.pink{background:var(--acc);color:#fff}
+.dark{background:var(--ink);color:var(--bg)}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);min-height:48px}
+.scrim{position:fixed;inset:0;background:#06222e99;display:none;align-items:flex-end;justify-content:center;z-index:10}
+.scrim.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:94dvh;overflow:auto;overscroll-behavior:contain;border-radius:24px 24px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@media(prefers-reduced-motion:reduce){.sheet{animation:none}}
+.grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sh h2{font-size:21px;font-weight:800;margin:0}
+.big{display:flex;align-items:baseline;gap:6px;background:var(--card);border-radius:18px;padding:8px 16px;margin:12px 0 0}
+.big span{font-weight:800;font-size:30px;color:var(--mute)}
+.big input{border:0;background:transparent;font-weight:800;font-size:38px;width:100%;padding:4px 0;outline:none}
+label.f{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
+.in{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:10px 14px;font-size:16px;-webkit-appearance:none;appearance:none}
+input[type=date].in{display:block}
+textarea.in{min-height:96px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:3px;height:48px}
+.seg button{flex:1;border:0;background:transparent;border-radius:11px;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cgrid .chip{justify-content:flex-start;height:44px;border-radius:12px;overflow:hidden}
+.rc{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:10px;margin-top:10px}
+.rc img{width:62px;height:62px;object-fit:cover;border-radius:10px;flex:none;background:var(--line)}
+.rc p{margin:0;font-size:14px;flex:1}
+.rc .x{border:0;background:transparent;color:var(--mute);font-size:14px;min-height:44px}
+.prog{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .2s}
+.ok{color:var(--ok)}.warn{color:var(--bad)}
+.err{color:var(--bad);margin:8px 0 0;font-size:14px}
+.acts{display:flex;gap:10px;margin-top:18px}
+.menu{display:grid;gap:10px;margin-top:12px}
+.menu .btn{justify-content:flex-start;min-height:56px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:600}
+.menu .btn small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.menu .btn span{text-align:left}
+.note{font-size:13px;color:var(--mute);margin:14px 2px 0}
+.viewer{position:fixed;inset:0;background:#000e;z-index:20;display:none;align-items:center;justify-content:center;padding:16px}
+.viewer.on{display:flex}
+.viewer img{max-width:100%;max-height:100%;object-fit:contain}
+.toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 10px 10px 16px;border-radius:14px;display:none;align-items:center;gap:12px;z-index:30;max-width:calc(100% - 32px);font-size:15px}
+.toast.on{display:flex}
+.toast button{border:0;background:transparent;color:var(--acc);font-weight:700;min-height:36px;padding:0 8px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Harcamalar</h1>
+    <button class="ib" id="menuBtn" aria-label="Diğer işlemler: ChatGPT, yedek, CSV">
+      <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+    </button>
+  </header>
+
+  <div class="hint hide" id="installHint" role="note">
+    <p id="installText"></p>
+    <button id="installClose" aria-label="Kapat">×</button>
+  </div>
+
+  <section class="hero" aria-label="Ay özeti">
+    <div class="mnav">
+      <button id="prevM" aria-label="Önceki ay">‹</button>
+      <b id="mLabel"></b>
+      <button id="nextM" aria-label="Sonraki ay">›</button>
+    </div>
+    <div class="total" id="total">₺0,00</div>
+    <div class="sub" id="sub"></div>
+    <div class="strip" id="strip"></div>
+    <ul class="legend" id="legend"></ul>
+  </section>
+
+  <input class="search" id="q" type="search" placeholder="Not, yer veya tutar ara" aria-label="Ara" autocomplete="off">
+  <div class="chips" id="fchips" role="toolbar" aria-label="Kategori filtresi"></div>
+
+  <main id="list" aria-live="polite"></main>
+  <p class="foot" id="foot">Kayıtlar yalnızca bu telefonda saklanır.</p>
+</div>
+
+<nav class="bar"><div>
+  <button class="btn pink" id="scanBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 9h10M7 12h10M7 15h6"/></svg>Slip tara</button>
+  <button class="btn dark" id="addBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Elle ekle</button>
+</div></nav>
+<input type="file" id="camIn" accept="image/*" capture="environment" class="hide">
+<input type="file" id="galIn" accept="image/*" class="hide">
+<input type="file" id="restoreIn" accept=".json,application/json" class="hide">
+
+<!-- Ekle / düzenle -->
+<div class="scrim" id="scrim">
+  <form class="sheet" id="form" role="dialog" aria-modal="true" aria-labelledby="fTitle" novalidate>
+    <div class="grab"></div>
+    <div class="sh"><h2 id="fTitle">Yeni harcama</h2><button type="button" class="ib" id="closeBtn" aria-label="Kapat">✕</button></div>
+    <div class="rc hide" id="rc">
+      <img id="rcImg" alt="Slip fotoğrafı" class="hide">
+      <div style="flex:1"><p id="rcMsg"></p><div class="prog hide" id="prog"><i id="progBar"></i></div></div>
+      <button type="button" class="x hide" id="rcRemove">Kaldır</button>
+    </div>
+    <div class="big"><span>₺</span><input id="fAmt" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Tutar"></div>
+    <p id="fErr" class="err hide"></p>
+    <label class="f" for="fTitleIn">Nereye / ne için</label>
+    <input class="in" id="fTitleIn" placeholder="Örn. Migros, taksi, elektrik faturası" autocomplete="off" maxlength="80">
+    <label class="f">Kategori</label>
+    <div class="cgrid" id="fCats"></div>
+    <div class="two">
+      <div><label class="f" for="fDate">Tarih</label><input class="in" id="fDate" type="date"></div>
+      <div><label class="f">Ödeme</label><div class="seg" id="fPay"><button type="button" data-v="kart">Kart</button><button type="button" data-v="nakit">Nakit</button></div></div>
+    </div>
+    <label class="f" for="fNote">Not</label>
+    <textarea class="in" id="fNote" placeholder="Ne alındı, kimin için, neden…" maxlength="1000"></textarea>
+    <button type="button" class="btn ghost" id="galBtn" style="width:100%;margin-top:14px">Galeriden slip fotoğrafı seç</button>
+    <div class="acts">
+      <button type="button" class="btn ghost hide" id="delBtn" style="color:var(--bad)">Sil</button>
+      <button type="submit" class="btn dark" id="saveBtn">Kaydet</button>
+    </div>
+  </form>
+</div>
+
+<!-- Diğer işlemler -->
+<div class="scrim" id="mScrim">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="grab"></div>
+    <div class="sh"><h2 id="mTitle">Diğer işlemler</h2><button type="button" class="ib" id="mClose" aria-label="Kapat">✕</button></div>
+    <div class="menu">
+      <button class="btn" id="gptBtn" type="button"><span>ChatGPT'ye sor<small id="gptSub">Bu ayın harcamalarını ChatGPT'ye gönder</small></span></button>
+      <button class="btn" id="csvBtn" type="button"><span>CSV olarak paylaş<small>Excel ve Google E-Tablolar'da açılır</small></span></button>
+      <button class="btn" id="backupBtn" type="button"><span>Yedekle<small>Tüm kayıtlar ve slip fotoğrafları tek dosyada</small></span></button>
+      <button class="btn" id="restoreBtn" type="button"><span>Yedekten geri yükle<small>Yeni telefona geçerken</small></span></button>
+      <button class="btn hide" id="installBtn" type="button"><span>Ana ekrana ekle<small>Uygulama gibi açılır, internetsiz çalışır</small></span></button>
+    </div>
+    <p class="note" id="mNote"></p>
+    <p class="note">Kayıtlar, slip fotoğrafları ve slip okuma bu telefonda kalır; hiçbir sunucuya gönderilmez. Uygulamayı silmek veya tarayıcı verilerini temizlemek kayıtları da siler; ara sıra yedek alın.</p>
+  </div>
+</div>
+
+<div class="viewer" id="viewer" role="dialog" aria-label="Slip fotoğrafı"><img id="viewerImg" alt="Slip fotoğrafı"></div>
+<div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo" type="button">Geri al</button></div>
+
+<script src="app.js"></script>
+</body>
+</html>
